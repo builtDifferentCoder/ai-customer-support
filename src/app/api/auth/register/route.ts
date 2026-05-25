@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { registerSchema } from '@/lib/validations';
 import bcrypt from 'bcryptjs';
-import { sendVerificationEmail } from '@/lib/email';
+
 
 export async function POST(request: Request) {
   try {
@@ -29,63 +29,27 @@ export async function POST(request: Request) {
       );
     }
 
-    // Rate Limiting Check: max 3 verification emails per hour per email
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-    const sentTokensCount = await prisma.verificationToken.count({
-      where: {
-        email,
-        type: 'email_verification',
-        createdAt: { gte: oneHourAgo },
-      },
-    });
-
-    if (sentTokensCount >= 3) {
-      return NextResponse.json(
-        { error: 'Rate limit exceeded: Max 3 verification emails per hour. Please try again later.' },
-        { status: 429 }
-      );
-    }
-
-    // First user to register becomes admin (check if any verified users exist)
-    const verifiedUserExists = await prisma.user.findFirst({
-      where: { emailVerified: { not: null } },
-    });
-    const role = verifiedUserExists ? 'agent' : 'admin';
+    // First user to register becomes admin (check if any users exist)
+    const userExists = await prisma.user.findFirst();
+    const role = userExists ? 'agent' : 'admin';
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create User (emailVerified = null)
+    // Create User (emailVerified = auto-verified)
     const newUser = await prisma.user.create({
       data: {
         email,
         name,
         password: hashedPassword,
         role,
-        emailVerified: null,
+        emailVerified: new Date(),
       },
     });
-
-    // Generate 6-digit verification code
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-    // Store token in VerificationToken table
-    await prisma.verificationToken.create({
-      data: {
-        email,
-        token: code,
-        expires,
-        type: 'email_verification',
-      },
-    });
-
-    // Send verification email
-    await sendVerificationEmail(email, name, code);
 
     return NextResponse.json(
       {
-        message: 'Registration successful. Please check your email for the verification code.',
+        message: 'Registration successful. You can now log in.',
         userId: newUser.id,
       },
       { status: 201 }
@@ -96,3 +60,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+

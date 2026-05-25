@@ -33,16 +33,8 @@ function LoginForm() {
       });
 
       if (res?.error) {
-        if (res.error === 'Please verify your email first') {
-          setError('Please verify your email first.');
-          toast.error('Email verification is required before logging in.');
-          setTimeout(() => {
-            router.push(`/verify-email?email=${encodeURIComponent(email)}`);
-          }, 2000);
-        } else {
-          setError('Invalid email or password.');
-          toast.error('Login failed. Please check your credentials.');
-        }
+        setError('Invalid email or password.');
+        toast.error('Login failed. Please check your credentials.');
       } else {
         toast.success('Successfully logged in!');
         router.push('/dashboard');

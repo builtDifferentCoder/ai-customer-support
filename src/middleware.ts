@@ -11,10 +11,10 @@ export async function middleware(req: NextRequest) {
   const isAuthPage = [
     '/login',
     '/register',
-    '/verify-email',
     '/forgot-password',
     '/reset-password',
   ].some((path) => pathname === path || pathname.startsWith(path + '/'));
+
 
   const isProtectedRoute = [
     '/dashboard',

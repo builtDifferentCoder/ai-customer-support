@@ -20,6 +20,7 @@ async function main() {
       name: 'Admin User',
       role: 'admin',
       password: adminPassword,
+      emailVerified: new Date(),
     },
   });
 
@@ -31,6 +32,7 @@ async function main() {
       name: 'Agent User',
       role: 'agent',
       password: agentPassword,
+      emailVerified: new Date(),
     },
   });
 

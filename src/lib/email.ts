@@ -26,16 +26,20 @@ export async function sendVerificationEmail(email: string, name: string, code: s
   console.log('======================================\n');
 
   try {
-    const data = await resend.emails.send({
+    const response = await resend.emails.send({
       from: 'PinkSupport <onboarding@resend.dev>',
       to: email,
       subject,
       html,
     });
-    return data;
+    if (response.error) {
+      console.error('Resend API Error (verification email):', response.error);
+      throw new Error(`Resend email delivery failed: ${response.error.message || 'Unknown Resend API error'}`);
+    }
+    return response.data;
   } catch (error) {
     console.error('Failed to send verification email via Resend:', error);
-    return null;
+    throw error;
   }
 }
 
@@ -68,16 +72,20 @@ export async function sendPasswordResetEmail(email: string, name: string, token:
   console.log('======================================\n');
 
   try {
-    const data = await resend.emails.send({
+    const response = await resend.emails.send({
       from: 'PinkSupport <onboarding@resend.dev>',
       to: email,
       subject,
       html,
     });
-    return data;
+    if (response.error) {
+      console.error('Resend API Error (password reset email):', response.error);
+      throw new Error(`Resend email delivery failed: ${response.error.message || 'Unknown Resend API error'}`);
+    }
+    return response.data;
   } catch (error) {
     console.error('Failed to send password reset email via Resend:', error);
-    return null;
+    throw error;
   }
 }
 
@@ -111,15 +119,20 @@ export async function sendAssignmentEmail(email: string, name: string, ticketId:
   console.log('======================================\n');
 
   try {
-    return await resend.emails.send({
+    const response = await resend.emails.send({
       from: 'PinkSupport <onboarding@resend.dev>',
       to: email,
       subject,
       html,
     });
+    if (response.error) {
+      console.error('Resend API Error (assignment email):', response.error);
+      throw new Error(`Resend email delivery failed: ${response.error.message || 'Unknown Resend API error'}`);
+    }
+    return response.data;
   } catch (error) {
     console.error('Failed to send assignment email:', error);
-    return null;
+    throw error;
   }
 }
 
@@ -148,15 +161,20 @@ export async function sendResolutionEmail(email: string, ticketId: string, ticke
   console.log('======================================\n');
 
   try {
-    return await resend.emails.send({
+    const response = await resend.emails.send({
       from: 'PinkSupport <onboarding@resend.dev>',
       to: email,
       subject,
       html,
     });
+    if (response.error) {
+      console.error('Resend API Error (resolution email):', response.error);
+      throw new Error(`Resend email delivery failed: ${response.error.message || 'Unknown Resend API error'}`);
+    }
+    return response.data;
   } catch (error) {
     console.error('Failed to send resolution email:', error);
-    return null;
+    throw error;
   }
 }
 
@@ -191,15 +209,20 @@ export async function sendReopenEmail(email: string, name: string, ticketId: str
   console.log('======================================\n');
 
   try {
-    return await resend.emails.send({
+    const response = await resend.emails.send({
       from: 'PinkSupport <onboarding@resend.dev>',
       to: email,
       subject,
       html,
     });
+    if (response.error) {
+      console.error('Resend API Error (reopen email):', response.error);
+      throw new Error(`Resend email delivery failed: ${response.error.message || 'Unknown Resend API error'}`);
+    }
+    return response.data;
   } catch (error) {
     console.error('Failed to send reopen email:', error);
-    return null;
+    throw error;
   }
 }
 

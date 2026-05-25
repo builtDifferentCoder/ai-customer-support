@@ -77,8 +77,8 @@ export default function RegisterPage() {
         throw new Error(result.error || 'Registration failed');
       }
 
-      toast.success('Registration successful! Verification email sent.');
-      router.push(`/verify-email?email=${encodeURIComponent(data.email)}`);
+      toast.success('Registration successful! You can now log in.');
+      router.push('/login');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred during registration.');
       toast.error(err instanceof Error ? err.message : 'Registration failed.');
@@ -262,12 +262,7 @@ export default function RegisterPage() {
               Sign In
             </Link>
           </p>
-          <p>
-            Need to verify?{' '}
-            <Link href="/verify-email" className="font-semibold text-primary hover:underline">
-              Enter Verification Code
-            </Link>
-          </p>
+
         </CardFooter>
       </Card>
     </div>

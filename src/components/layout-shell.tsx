@@ -16,7 +16,6 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   const isAuthPage = [
     '/login',
     '/register',
-    '/verify-email',
     '/forgot-password',
     '/reset-password',
   ].includes(pathname);
