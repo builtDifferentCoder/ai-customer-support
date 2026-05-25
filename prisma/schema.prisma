@@ -1,0 +1,125 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  role          String    // admin or agent
+  password      String
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  tickets       Ticket[]
+  sessions      Session[]
+  accounts      Account[]
+  plan          String         @default("free") // free, pro, business
+  subscription  Subscription?
+  invoices      Invoice[]
+}
+
+model VerificationToken {
+  id        String   @id @default(uuid())
+  email     String
+  token     String
+  expires   DateTime
+  type      String   // 'email_verification' | 'password_reset'
+  createdAt DateTime @default(now())
+
+  @@unique([email, token, type])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  expires      DateTime
+  sessionToken String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id           String   @id @default(uuid())
+  userId       String
+  providerType String
+  providerId   String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerType, providerId])
+}
+
+model Ticket {
+  id               String    @id @default(uuid())
+  title            String
+  description      String
+  status           String    // open, in-progress, resolved
+  priority         String    // low, medium, high
+  category         String
+  customerEmail    String
+  resolution       String?
+  resolvedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  assignedToUserId String?
+  assignedTo       User?     @relation(fields: [assignedToUserId], references: [id])
+  messages         Message[]
+  embedding        String?
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  content   String
+  sender    String   // customer, agent, or admin
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Article {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  category  String
+  views     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SystemSettings {
+  id            String   @id @default("default")
+  aiEnabled     Boolean  @default(true)
+  aiMockMode    Boolean  @default(false)
+  businessHours String   @default("09:00 - 17:00")
+  updatedAt     DateTime @updatedAt
+}
+
+model Subscription {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId              String   // free, pro, business
+  status              String   // active, canceled, unpaid
+  currentPeriodStart  DateTime @default(now())
+  currentPeriodEnd    DateTime
+  cancelAtPeriodEnd   Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Invoice {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount        Float
+  currency      String    @default("USD")
+  status        String    // paid, open, void
+  description   String
+  invoiceNumber String    @unique
+  createdAt     DateTime  @default(now())
+  paidAt        DateTime?
+}
